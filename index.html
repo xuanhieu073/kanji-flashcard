@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Thẻ Kanji N3</title>
+<meta name="claude:search" content="Ứng dụng flashcard để ôn từ kanji tiếng Nhật trình độ N3 cho người Việt. Bấm thẻ để lật, xem cách đọc, nghĩa tiếng Việt và câu ví dụ, rồi đánh dấu đã nhớ hoặc chưa nhớ. Có chọn bài, chế độ kanji sang nghĩa hoặc nghĩa sang kanji, trộn thẻ và danh sách toàn bộ từ. Giao diện sáng tối, dùng được trên điện thoại.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Shippori+Mincho:wght@500;700&family=Noto+Sans+JP:wght@700;800&family=M+PLUS+Rounded+1c:wght@800&display=swap" rel="stylesheet">
+<style>
+/* Hướng bố cục: một cột hẹp, thẻ lớn ở giữa như tấm thẻ học thật; chữ kanji dùng mincho, giao diện dùng sans có dấu tiếng Việt. */
+:root {
+  --bg: #f2f3f7;
+  --surface: #ffffff;
+  --ink: #1a2034;
+  --muted: #596279;
+  --line: #dcdfe8;
+  --accent: #3347c4;
+  --on-accent: #ffffff;
+  --seal: #c8372d;
+  --good: #187a52;
+  --good-bg: #e2f3ea;
+  --bad: #b3402f;
+  --bad-bg: #f8e7e3;
+  --hl: #fff0b8;
+  --font-ui: "Be Vietnam Pro", "Hiragino Sans", "Yu Gothic", system-ui, sans-serif;
+  --font-slide: "Noto Sans JP", "Hiragino Sans", "Yu Gothic", sans-serif;
+  --font-round: "M PLUS Rounded 1c", "Hiragino Maru Gothic ProN", "Noto Sans JP", sans-serif;
+  --font-jp: "Shippori Mincho", "Hiragino Mincho ProN", "Yu Mincho", serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #11141e; --surface: #1a1f2f; --ink: #eceff8; --muted: #a0a9c0; --line: #2c3350;
+    --accent: #9aabff; --on-accent: #10142a; --seal: #ff7d70;
+    --good: #66d6a0; --good-bg: #17342a; --bad: #ff9a89; --bad-bg: #3a2420; --hl: #54481a;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #11141e; --surface: #1a1f2f; --ink: #eceff8; --muted: #a0a9c0; --line: #2c3350;
+  --accent: #9aabff; --on-accent: #10142a; --seal: #ff7d70;
+  --good: #66d6a0; --good-bg: #17342a; --bad: #ff9a89; --bad-bg: #3a2420; --hl: #54481a;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; min-height: 100%; }
+body { background: var(--bg); color: var(--ink); font-family: var(--font-ui); line-height: 1.55; -webkit-text-size-adjust: 100%; }
+button { font: inherit; color: inherit; cursor: pointer; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+.app { max-width: 720px; margin: 0 auto; padding: 16px 16px 40px; display: flex; flex-direction: column; gap: 14px; }
+
+header { display: flex; align-items: center; gap: 12px; }
+.seal { width: 38px; height: 38px; flex: none; display: grid; place-items: center; background: var(--seal); color: #fff; font-family: var(--font-jp); font-weight: 700; font-size: 22px; border-radius: 6px; transform: rotate(-4deg); }
+header h1 { font-size: 18px; margin: 0; line-height: 1.2; }
+header p { margin: 0; font-size: 13px; color: var(--muted); }
+.spacer { flex: 1; }
+
+.tabs { display: flex; gap: 6px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 4px; }
+.tab { flex: 1; border: 0; background: transparent; border-radius: 9px; padding: 8px 10px; font-weight: 600; color: var(--muted); }
+.tab[aria-selected="true"] { background: var(--accent); color: var(--on-accent); }
+
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 14px; }
+.panel h2 { font-size: 13px; margin: 0 0 8px; color: var(--muted); font-weight: 600; letter-spacing: .02em; }
+.chapter { margin-bottom: 10px; }
+.chapter:last-child { margin-bottom: 0; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { border: 1px solid var(--line); background: var(--bg); border-radius: 999px; padding: 5px 12px; font-size: 14px; }
+.chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.row { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+.seg button { border: 0; background: var(--bg); padding: 6px 12px; font-size: 14px; }
+.seg button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
+.check { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; }
+.check input { width: 18px; height: 18px; accent-color: var(--accent); }
+.link { border: 0; background: none; color: var(--accent); padding: 2px 4px; font-size: 13px; text-decoration: underline; }
+.settings-toggle { align-self: flex-start; }
+
+.progress { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--muted); }
+.bar { flex: 1; height: 8px; background: var(--line); border-radius: 99px; overflow: hidden; }
+.bar > i { display: block; height: 100%; background: var(--good); width: 0; transition: width .25s; }
+.known-count { font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+.card { position: relative; background: var(--surface); border: 1px solid var(--line); border-radius: 20px; min-height: 340px; padding: 28px 22px 22px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 10px; cursor: pointer; user-select: none; box-shadow: 0 1px 0 var(--line), 0 14px 30px -22px rgba(20, 30, 70, .45); }
+.card.back { cursor: default; user-select: text; justify-content: flex-start; }
+.tag { position: absolute; top: 12px; left: 14px; font-size: 12px; color: var(--muted); }
+.speak { position: absolute; top: 8px; right: 10px; border: 1px solid var(--line); background: var(--bg); border-radius: 999px; padding: 4px 10px; font-size: 12px; }
+.kanji { font-family: var(--font-jp); font-weight: 700; font-size: clamp(56px, 17vw, 108px); line-height: 1.15; word-break: keep-all; overflow-wrap: anywhere; }
+.kanji.small { font-size: clamp(40px, 11vw, 64px); }
+.reading { font-family: var(--font-jp); font-size: 22px; color: var(--accent); font-weight: 500; }
+.meaning-big { font-size: clamp(24px, 6vw, 34px); font-weight: 700; line-height: 1.3; }
+.meaning { font-size: 19px; font-weight: 600; }
+.hint { font-size: 13px; color: var(--muted); margin-top: 6px; }
+.example { width: 100%; text-align: left; border-top: 1px dashed var(--line); margin-top: 8px; padding-top: 12px; display: flex; flex-direction: column; gap: 4px; }
+.example .jp { font-family: var(--font-jp); font-size: 20px; line-height: 1.6; }
+.example .jp mark { background: var(--hl); color: inherit; border-radius: 3px; padding: 0 2px; }
+.example .kana { font-size: 14px; color: var(--muted); font-family: var(--font-jp); }
+.example .vi { font-size: 15px; }
+.example .note { font-size: 13px; color: var(--muted); background: var(--bg); border-radius: 8px; padding: 6px 10px; margin-top: 4px; }
+.example + .example { margin-top: 0; }
+/* Thẻ chữ Hán dựng theo bố cục slide: tên Hán Việt, chữ trắng trong vòng tròn cam, khung 訓読み/音読み, bảng từ nền hồng. */
+.card.slide-card { padding: 34px 16px 18px; justify-content: center; }
+.card.slide-card.back { justify-content: flex-start; }
+.s-circle { width: 150px; height: 150px; flex: none; border-radius: 50%; background: #e08a5a; color: #fff; display: grid; place-items: center; font-family: var(--font-round); font-weight: 800; font-size: 92px; line-height: 1; box-shadow: 0 4px 12px rgba(0,0,0,.28); }
+.s-circle.big { width: min(52vw, 230px); height: min(52vw, 230px); font-size: min(30vw, 138px); }
+.slide { width: 100%; display: grid; grid-template-columns: 190px 1fr; grid-template-areas: "hv hv" "side words"; gap: 8px 16px; text-align: left; font-family: var(--font-slide); color: #111; }
+.s-hv { grid-area: hv; font-weight: 800; font-size: 30px; line-height: 1.1; color: var(--ink); font-family: var(--font-ui); }
+.s-side { grid-area: side; display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.s-box { width: 100%; background: #fff; border: 1.5px solid #9c3d27; }
+.s-h { color: #b3261e; font-weight: 800; padding: 3px 9px; border-bottom: 1.5px solid #9c3d27; font-size: 16px; }
+.s-b { padding: 6px 9px; font-weight: 700; font-size: 16px; line-height: 1.5; min-height: 34px; }
+.s-b + .s-h { border-top: 1.5px solid #9c3d27; }
+.s-words { grid-area: words; background: #f0c9b0; border-radius: 22px; padding: 16px 18px; display: flex; flex-direction: column; gap: 12px; font-weight: 700; font-size: 19px; line-height: 1.45; }
+.s-words .r { color: #111; }
+@media (max-width: 560px) {
+  .slide { grid-template-columns: 1fr; grid-template-areas: "hv" "side" "words"; }
+  .s-side { flex-direction: row; align-items: stretch; }
+  .s-circle { width: 118px; height: 118px; font-size: 72px; }
+  .s-box { flex: 1; }
+}
+.hv { font-weight: 700; letter-spacing: .08em; color: var(--seal); font-size: 17px; }
+.hv-big { letter-spacing: .06em; }
+.readrow { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 22px; font-family: var(--font-jp); font-size: 20px; }
+.lbl { font-family: var(--font-ui); font-size: 11px; font-weight: 600; color: var(--muted); border: 1px solid var(--line); border-radius: 4px; padding: 0 5px; margin-right: 6px; vertical-align: 2px; }
+.wl { width: 100%; text-align: left; border-top: 1px dashed var(--line); margin-top: 8px; padding-top: 10px; display: grid; grid-template-columns: max-content 1fr; gap: 6px 14px; align-items: baseline; }
+.wl .w { font-family: var(--font-jp); font-weight: 700; font-size: 20px; }
+.wl .r { font-family: var(--font-jp); color: var(--accent); font-weight: 500; margin-right: 6px; }
+.wl .wr { font-size: 15px; }
+
+.actions { display: flex; gap: 10px; }
+.btn { flex: 1; border: 1px solid var(--line); background: var(--surface); border-radius: 12px; padding: 13px 12px; font-weight: 700; font-size: 16px; }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.btn.bad { background: var(--bad-bg); border-color: var(--bad); color: var(--bad); }
+.btn.good { background: var(--good-bg); border-color: var(--good); color: var(--good); }
+.btn small { font-weight: 500; opacity: .75; margin-left: 4px; }
+.keys { font-size: 12px; color: var(--muted); text-align: center; }
+
+.done { text-align: center; padding: 34px 18px; display: flex; flex-direction: column; gap: 10px; align-items: center; }
+.done h2 { font-size: 22px; margin: 0; color: var(--ink); }
+.done p { margin: 0; color: var(--muted); }
+
+.list-sec { margin-bottom: 14px; }
+.list-sec h3 { font-size: 14px; margin: 0 0 6px; }
+.list-sec h3 span { color: var(--muted); font-weight: 400; }
+.word { display: grid; grid-template-columns: minmax(84px, 130px) 1fr auto; gap: 4px 12px; align-items: baseline; padding: 8px 0; border-top: 1px solid var(--line); }
+.word .k { font-family: var(--font-jp); font-weight: 700; font-size: 22px; }
+.word .r { font-family: var(--font-jp); color: var(--accent); font-size: 14px; display: block; font-weight: 500; }
+.word .m { font-size: 15px; }
+.word .st { border: 1px solid var(--line); border-radius: 999px; background: var(--bg); padding: 3px 10px; font-size: 12px; }
+.word .st[aria-pressed="true"] { background: var(--good-bg); border-color: var(--good); color: var(--good); }
+
+.empty { text-align: center; color: var(--muted); padding: 30px 10px; }
+@media (max-width: 430px) {
+  .card { min-height: 320px; padding: 30px 14px 18px; }
+  .word { grid-template-columns: 90px 1fr auto; }
+}
+@media (prefers-reduced-motion: reduce) { .bar > i { transition: none; } }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="seal" aria-hidden="true">漢</div>
+    <div>
+      <h1>Thẻ Kanji N3</h1>
+      <p id="subtitle"></p>
+    </div>
+    <div class="spacer"></div>
+  </header>
+
+  <div class="tabs" role="tablist" aria-label="Chế độ">
+    <button class="tab" role="tab" id="tab-study" aria-selected="true">Học thẻ</button>
+    <button class="tab" role="tab" id="tab-list" aria-selected="false">Danh sách từ</button>
+  </div>
+
+  <main id="view"></main>
+</div>
+
+<script>
+const DECK = [{"chap":"Chương 1 · 生活 (Đời sống)","name":"生活1","vi":"thức dậy, tắm","words":[{"w":"起きる","r":"おきる","m":"thức dậy; xảy ra","ex":[{"jp":"休日はいつもより遅く**起きる**。","kana":"きゅうじつは　いつもより　おそく　おきる。","vi":"Ngày nghỉ tôi dậy muộn hơn mọi khi.","note":""}]},{"w":"起こる","r":"おこる","m":"xảy ra","ex":[{"jp":"昨夜、小さなじしんが**起こった**。","kana":"さくや、ちいさな　じしんが　おこった。","vi":"Đêm qua đã xảy ra một trận động đất nhỏ.","note":""}]},{"w":"起こす","r":"おこす","m":"đánh thức; gây ra","ex":[{"jp":"毎朝、母に**起こして**もらっている。","kana":"まいあさ、ははに　おこして　もらって　いる。","vi":"Sáng nào tôi cũng được mẹ đánh thức.","note":""}]},{"w":"寝室","r":"しんしつ","m":"phòng ngủ","ex":[{"jp":"**寝室**に新しいベッドを置いた。","kana":"しんしつに　あたらしい　ベッドを　おいた。","vi":"Tôi đã đặt chiếc giường mới vào phòng ngủ.","note":""}]},{"w":"寝台車","r":"しんだいしゃ","m":"xe giường nằm","ex":[{"jp":"**寝台車**を利用して旅をする。","kana":"しんだいしゃを　りよう　して　たびを　する。","vi":"Đi du lịch bằng xe giường nằm.","note":""}]},{"w":"浴びる","r":"あびる","m":"tắm (vòi sen), hứng","ex":[{"jp":"ジョギング後にシャワーを**浴びる**。","kana":"ジョギングごに　シャワーを　あびる。","vi":"Sau khi chạy bộ thì tắm vòi sen.","note":""}]},{"w":"日光浴","r":"にっこうよく","m":"tắm nắng","ex":[{"jp":"ベランダで**日光浴**をする。","kana":"ベランダで　にっこうよくを　する。","vi":"Tắm nắng ở ban công.","note":""}]},{"w":"浴室","r":"よくしつ","m":"phòng tắm","ex":[{"jp":"**浴室**のリフォームに百万円かかった。","kana":"よくしつの　リフォームに　ひゃくまんえん　かかった。","vi":"Cải tạo phòng tắm tốn một triệu yên.","note":""}]},{"w":"湯","r":"ゆ","m":"nước nóng","ex":[{"jp":"お**湯**をわかしてコーヒーを入れる。","kana":"おゆを　わかして　コーヒーを　いれる。","vi":"Đun nước nóng rồi pha cà phê.","note":""}]},{"w":"熱湯","r":"ねっとう","m":"nước sôi","ex":[{"jp":"**熱湯**を入れて3分待ってください。","kana":"ねっとうを　いれて　さんぷん　まって　ください。","vi":"Hãy cho nước sôi vào rồi đợi 3 phút.","note":""}]}]},{"chap":"Chương 1 · 生活 (Đời sống)","name":"生活2","vi":"giặt giũ, hoạt động","words":[{"w":"洗う","r":"あらう","m":"giặt, rửa","ex":[{"jp":"食器をきれいに**洗う**。","kana":"しょっきを　きれいに　あらう。","vi":"Rửa bát đĩa cho sạch.","note":""}]},{"w":"洗剤","r":"せんざい","m":"chất tẩy rửa, xà phòng","ex":[{"jp":"新発売の**洗剤**が安く売っていた。","kana":"しんはつばいの　せんざいが　やすく　うって　いた。","vi":"Chất tẩy rửa mới ra mắt đang được bán giá rẻ.","note":""}]},{"w":"洗濯","r":"せんたく","m":"giặt giũ","ex":[{"jp":"週に三回、**洗濯**する。","kana":"しゅうに　さんかい、せんたく　する。","vi":"Mỗi tuần tôi giặt đồ ba lần.","note":""}]},{"w":"干す","r":"ほす","m":"phơi","ex":[{"jp":"天気がいい日は布団を**干す**。","kana":"てんきが　いい　ひは　ふとんを　ほす。","vi":"Ngày nào trời đẹp thì tôi phơi chăn.","note":""}]},{"w":"干物","r":"ひもの","m":"đồ khô (cá, mực, tôm…)","ex":[{"jp":"つった魚で**干物**を作る。","kana":"つった　さかなで　ひものを　つくる。","vi":"Làm cá khô từ cá câu được.","note":""}]},{"w":"若干名","r":"じゃっかんめい","m":"một vài người","ex":[{"jp":"社員を**若干名**さいようする。","kana":"しゃいんを　じゃっかんめい　さいよう　する。","vi":"Tuyển dụng một vài nhân viên.","note":""}]},{"w":"生活","r":"せいかつ","m":"cuộc sống","ex":[{"jp":"**生活**のため、アルバイトをする。","kana":"せいかつの　ため、アルバイトを　する。","vi":"Làm thêm để kiếm sống.","note":""}]},{"w":"活動","r":"かつどう","m":"hoạt động","ex":[{"jp":"富士山の火山**活動**を調査する。","kana":"ふじさんの　かざん　かつどうを　ちょうさ　する。","vi":"Khảo sát hoạt động núi lửa của núi Phú Sĩ.","note":""}]},{"w":"活発","r":"かっぱつ","m":"hoạt bát, sôi nổi","ex":[{"jp":"赤ちゃんが**活発**に動きまわる。","kana":"あかちゃんが　かっぱつに　うごきまわる。","vi":"Em bé hoạt bát chạy nhảy khắp nơi.","note":""}]}]},{"chap":"Chương 1 · 生活 (Đời sống)","name":"ゴミ","vi":"rác","words":[{"w":"拾う","r":"ひろう","m":"nhặt","ex":[{"jp":"海岸で貝を**拾う**。","kana":"かいがんで　かいを　ひろう。","vi":"Nhặt vỏ sò ở bờ biển.","note":""}]},{"w":"拾得物","r":"しゅうとくぶつ","m":"đồ nhặt được","ex":[{"jp":"**拾得物**を交番にとどけた。","kana":"しゅうとくぶつを　こうばんに　とどけた。","vi":"Tôi đã mang đồ nhặt được đến nộp cho bốt cảnh sát.","note":""}]},{"w":"拾万円","r":"じゅうまんえん","m":"100.000 yên","ex":[{"jp":"結婚祝いのつつみに**拾万円**と書く。","kana":"けっこん　いわいの　つつみに　じゅうまんえんと　かく。","vi":"Viết \"100.000 yên\" lên phong bì mừng cưới.","note":"拾 là cách viết trang trọng của 十（じゅう）= mười, dùng trên phong bì tiền mừng và giấy tờ tiền bạc để số không bị sửa."}]},{"w":"捨てる","r":"すてる","m":"vứt, bỏ","ex":[{"jp":"いらなくなった書類を**捨てる**。","kana":"いらなく　なった　しょるいを　すてる。","vi":"Vứt những giấy tờ không còn cần nữa.","note":""}]},{"w":"四捨五入","r":"ししゃごにゅう","m":"làm tròn số","ex":[{"jp":"小数点第一位を**四捨五入**する。","kana":"しょうすうてん　だいいちいを　ししゃごにゅう　する。","vi":"Làm tròn ở chữ số thập phân thứ nhất.","note":"四捨五入 nghĩa đen là \"4 thì bỏ, 5 thì nhập\": từ 4 trở xuống bỏ đi, từ 5 trở lên làm tròn lên."}]},{"w":"燃える","r":"もえる","m":"cháy (tự cháy)","ex":[{"jp":"火事でとなりのアパートが**燃えた**。","kana":"かじで　となりの　アパートが　もえた。","vi":"Căn hộ bên cạnh đã bị cháy do hỏa hoạn.","note":"chủ ngữ đi với が (アパートが) nên dùng tự động từ 燃える, chia quá khứ thành 燃えた."}]},{"w":"燃やす","r":"もやす","m":"đốt (ai đó đốt)","ex":[{"jp":"落ち葉を集めて**燃やす**。","kana":"おちばを　あつめて　もやす。","vi":"Gom lá rụng lại rồi đốt.","note":"có tân ngữ đi với を (落ち葉を) nên dùng tha động từ 燃やす. Khung từ ở trang 23 in là 燃す（もす）, nghĩa giống 燃やす; đáp án trong PDF ghi 燃やす."}]},{"w":"燃料","r":"ねんりょう","m":"nhiên liệu","ex":[{"jp":"**燃料**を補給する。","kana":"ねんりょうを　ほきゅう　する。","vi":"Tiếp thêm nhiên liệu.","note":""}]},{"w":"袋","r":"ふくろ","m":"túi","ex":[{"jp":"買った商品を**袋**に入れてもらう。","kana":"かった　しょうひんを　ふくろに　いれて　もらう。","vi":"Nhờ (nhân viên) cho món hàng đã mua vào túi.","note":""}]},{"w":"紙袋","r":"かみぶくろ","m":"túi giấy","ex":[{"jp":"雨にぬれて**紙袋**がやぶれそうだ。","kana":"あめに　ぬれて　かみぶくろが　やぶれそうだ。","vi":"Bị ướt mưa nên túi giấy sắp rách đến nơi.","note":"袋 khi ghép sau 紙（かみ）thì ふくろ đổi thành ぶくろ."}]}]},{"chap":"Chương 1 · 生活 (Đời sống)","name":"カレンダー1","vi":"lịch 1","words":[{"w":"日曜日","r":"にちようび","m":"Chủ nhật","ex":[{"jp":"休みは**日曜日**しかない。","kana":"やすみは　にちようび　しか　ない。","vi":"Ngày nghỉ chỉ có mỗi Chủ nhật.","note":""}]},{"w":"火曜日","r":"かようび","m":"thứ Ba","ex":[{"jp":"都合がいいのは**火曜日**だ。","kana":"つごうが　いいのは　かようびだ。","vi":"Ngày tiện cho tôi là thứ Ba.","note":"về ngữ pháp thì câu 1 và câu 2 điền 日曜日 hay 火曜日 đều được; xếp theo nghĩa thường gặp thì \"ngày nghỉ\" là Chủ nhật, còn lại thứ Ba cho câu 2."}]},{"w":"週末","r":"しゅうまつ","m":"cuối tuần","ex":[{"jp":"**週末**はたいてい家でゆっくり休む。","kana":"しゅうまつは　たいてい　いえで　ゆっくり　やすむ。","vi":"Cuối tuần tôi thường thong thả nghỉ ngơi ở nhà.","note":""}]},{"w":"期末","r":"きまつ","m":"cuối kỳ","ex":[{"jp":"明日、**期末**テストが行われる。","kana":"あした、きまつ　テストが　おこなわれる。","vi":"Ngày mai sẽ có bài kiểm tra cuối kỳ.","note":""}]},{"w":"結末","r":"けつまつ","m":"kết cục, phần kết","ex":[{"jp":"事件の意外な**結末**を知った。","kana":"じけんの　いがいな　けつまつを　しった。","vi":"Tôi đã biết cái kết bất ngờ của vụ việc.","note":""}]},{"w":"末","r":"すえ","m":"cuối","ex":[{"jp":"今月の**末**に、家族が日本に遊びに来る。","kana":"こんげつの　すえに、かぞくが　にほんに　あそびに　くる。","vi":"Cuối tháng này gia đình tôi sẽ sang Nhật chơi.","note":"末 đứng riêng sau の thì đọc すえ (giống câu 19世紀の末（じゅうきゅう　せいきの　すえ）trong bài tập buổi 2)."}]},{"w":"昨晩","r":"さくばん","m":"tối qua","ex":[{"jp":"**昨晩**、父が遅く帰ってきた。","kana":"さくばん、ちちが　おそく　かえって　きた。","vi":"Tối qua bố tôi về muộn.","note":""}]},{"w":"昨年","r":"さくねん","m":"năm ngoái","ex":[{"jp":"**昨年**、むすめが結婚した。","kana":"さくねん、むすめが　けっこん　した。","vi":"Năm ngoái con gái tôi đã kết hôn.","note":""}]},{"w":"翌朝","r":"よくあさ","m":"sáng hôm sau","ex":[{"jp":"午前中に出せば、**翌朝**にとどく。","kana":"ごぜんちゅうに　だせば、よくあさに　とどく。","vi":"Nếu gửi trong buổi sáng thì sáng hôm sau sẽ tới nơi.","note":""}]},{"w":"翌日","r":"よくじつ","m":"ngày hôm sau","ex":[{"jp":"台風の**翌日**はいい天気だった。","kana":"たいふうの　よくじつは　いい　てんきだった。","vi":"Hôm sau ngày bão, trời rất đẹp.","note":""}]}]},{"chap":"Chương 1 · 生活 (Đời sống)","name":"カレンダー2","vi":"lịch 2","words":[{"w":"予定","r":"よてい","m":"dự định, kế hoạch","ex":[{"jp":"旅行の**予定**を決める。","kana":"りょこうの　よていを　きめる。","vi":"Quyết định kế hoạch cho chuyến du lịch.","note":""}]},{"w":"天気予報","r":"てんきよほう","m":"dự báo thời tiết","ex":[{"jp":"テレビの**天気予報**をチェックする。","kana":"テレビの　てんき　よほうを　チェック　する。","vi":"Xem dự báo thời tiết trên tivi.","note":""}]},{"w":"定年","r":"ていねん","m":"tuổi nghỉ hưu","ex":[{"jp":"父は来年、**定年**を迎える。","kana":"ちちは　らいねん、ていねんを　むかえる。","vi":"Năm sau bố tôi đến tuổi nghỉ hưu.","note":"定年を迎える（ていねんを　むかえる）= đến tuổi nghỉ hưu, là cụm cố định."}]},{"w":"定か","r":"さだか","m":"rõ ràng, chắc chắn","ex":[{"jp":"彼の行き先は**定か**ではない。","kana":"かれの　いきさきは　さだかでは　ない。","vi":"Không rõ anh ấy đi đâu.","note":"定かではない（さだかでは　ない）= không rõ, không chắc — thường dùng ở dạng phủ định."}]},{"w":"定める","r":"さだめる","m":"quy định, đặt ra","ex":[{"jp":"学校の規則を**定める**。","kana":"がっこうの　きそくを　さだめる。","vi":"Đặt ra nội quy của trường.","note":""}]},{"w":"用いる","r":"もちいる","m":"sử dụng","ex":[{"jp":"この機械は広く**用いられて**いる。","kana":"この　きかいは　ひろく　もちいられて　いる。","vi":"Chiếc máy này được sử dụng rộng rãi.","note":"用いる chia thể bị động thành 用いられる（もちいられる）= được sử dụng, rồi sang thể て."}]},{"w":"〜用","r":"〜よう","m":"dành cho…","ex":[{"jp":"子ども**用**のいすを買う。","kana":"こどもようの　いすを　かう。","vi":"Mua ghế dành cho trẻ em.","note":"danh từ + 用（よう）= dành cho…: 子ども用（こどもよう）= dành cho trẻ em."}]},{"w":"利用する","r":"りよう　する","m":"sử dụng; lợi dụng","ex":[{"jp":"出世のために人を**利用する**。","kana":"しゅっせの　ために　ひとを　りよう　する。","vi":"Lợi dụng người khác để thăng tiến.","note":"利用する với đồ vật, dịch vụ là \"sử dụng\"; với người (人を) thì mang nghĩa xấu là \"lợi dụng\"."}]},{"w":"用事","r":"ようじ","m":"việc bận, việc cần làm","ex":[{"jp":"急な**用事**で外出する。","kana":"きゅうな　ようじで　がいしゅつ　する。","vi":"Ra ngoài vì có việc gấp.","note":""}]},{"w":"大事な","r":"だいじな","m":"quan trọng","ex":[{"jp":"**大事な**写真をしまっておく。","kana":"だいじな　しゃしんを　しまって　おく。","vi":"Cất giữ cẩn thận những tấm ảnh quan trọng.","note":""}]}]},{"chap":"Chương 2 · 料理 (Nấu ăn)","name":"作る1","vi":"nấu nướng 1","words":[{"w":"熱い","r":"あつい","m":"nóng (đồ vật, đồ ăn)","ex":[{"jp":"**熱い**コーヒーでしたをやけどする。","kana":"あつい　コーヒーで　したを　やけど　する。","vi":"Bị bỏng lưỡi vì cà phê nóng.","note":"した ở đây là 舌（した）= cái lưỡi."}]},{"w":"高熱","r":"こうねつ","m":"sốt cao","ex":[{"jp":"インフルエンザにかかり**高熱**が出た。","kana":"インフルエンザに　かかり　こうねつが　でた。","vi":"Tôi bị cúm và đã sốt cao.","note":""}]},{"w":"冷える","r":"ひえる","m":"trở nên lạnh (tự lạnh)","ex":[{"jp":"寒さで体がすっかり**冷えて**しまった。","kana":"さむさで　からだが　すっかり　ひえて　しまった。","vi":"Vì trời rét mà người tôi lạnh cóng hết cả.","note":"chủ ngữ đi với が (体が) nên dùng tự động từ 冷える, chia thể て để nối với しまった."}]},{"w":"冷やす","r":"ひやす","m":"làm lạnh, ướp lạnh","ex":[{"jp":"ビールを**冷やして**おく。","kana":"ビールを　ひやして　おく。","vi":"Ướp lạnh bia sẵn.","note":"có tân ngữ đi với を (ビールを) nên dùng tha động từ 冷やす. Vて　おく = làm sẵn trước."}]},{"w":"冷たい","r":"つめたい","m":"lạnh, buốt","ex":[{"jp":"**冷たい**ジュースを一気に飲んだ。","kana":"つめたい　ジュースを　いっきに　のんだ。","vi":"Tôi đã uống một hơi hết ly nước trái cây lạnh.","note":""}]},{"w":"冷める","r":"さめる","m":"nguội đi","ex":[{"jp":"気持ちが**冷めて**、恋人とわかれた。","kana":"きもちが　さめて、こいびとと　わかれた。","vi":"Tình cảm nguội lạnh nên tôi đã chia tay người yêu.","note":"冷める là \"nguội đi\" (đồ đang nóng hết nóng), dùng được cho cả tình cảm, hứng thú. 冷える là \"lạnh đi\" (xuống dưới mức bình thường)."}]},{"w":"温まる","r":"あたたまる","m":"ấm lên","ex":[{"jp":"スープを飲んだら、体が**温まった**。","kana":"スープを　のんだら、からだが　あたたまった。","vi":"Uống súp xong thì người ấm lên.","note":""}]},{"w":"温かい","r":"あたたかい","m":"ấm","ex":[{"jp":"**温かい**おふろにつかってつかれを取る。","kana":"あたたかい　おふろに　つかって　つかれを　とる。","vi":"Ngâm mình trong bồn nước ấm để xua mệt mỏi.","note":"câu 1 và câu 8 đều điền tính từ chỉ độ nóng; cà phê làm bỏng lưỡi thì phải là 熱い, còn bồn tắm để thư giãn là 温かい."}]},{"w":"温度","r":"おんど","m":"nhiệt độ","ex":[{"jp":"日本では**温度**を「セ氏」で表す。","kana":"にほんでは　おんどを　「セし」で　あらわす。","vi":"Ở Nhật, nhiệt độ được biểu thị bằng độ C.","note":"セ氏（セし）= độ C (Celsius)."}]},{"w":"度","r":"たび","m":"lần, dịp","ex":[{"jp":"この**度**はお世話になりました。","kana":"この　たびは　おせわに　なりました。","vi":"Lần này tôi đã được anh/chị giúp đỡ nhiều.","note":"度 đứng sau この thì đọc たび; この度は là cách nói trang trọng của 今回は（こんかいは）."}]}]},{"chap":"Chương 2 · 料理 (Nấu ăn)","name":"作る2","vi":"nấu nướng 2","words":[{"w":"材料","r":"ざいりょう","m":"nguyên liệu, vật liệu","ex":[{"jp":"ケーキの**材料**を買いそろえる。","kana":"ケーキの　ざいりょうを　かいそろえる。","vi":"Mua đủ các nguyên liệu làm bánh.","note":""}]},{"w":"木材","r":"もくざい","m":"gỗ, vật liệu gỗ","ex":[{"jp":"古い**木材**を再利用する。","kana":"ふるい　もくざいを　さいりよう　する。","vi":"Tái sử dụng gỗ cũ.","note":""}]},{"w":"型","r":"かた","m":"khuôn, kiểu, mẫu","ex":[{"jp":"彼は**型**にはまった答えしか言わない。","kana":"かれは　かたに　はまった　こたえしか　いわない。","vi":"Anh ấy chỉ nói những câu trả lời rập khuôn.","note":"型に　はまる nghĩa đen là \"lọt vào khuôn\" = rập khuôn, không có gì mới."}]},{"w":"典型的な","r":"てんけいてきな","m":"điển hình","ex":[{"jp":"鼻水と熱は**典型的な**かぜの症状だ。","kana":"はなみずと　ねつは　てんけいてきな　かぜの　しょうじょうだ。","vi":"Sổ mũi và sốt là triệu chứng điển hình của cảm.","note":""}]},{"w":"模型","r":"もけい","m":"mô hình","ex":[{"jp":"飛行機の**模型**をかざる。","kana":"ひこうきの　もけいを　かざる。","vi":"Trưng bày mô hình máy bay.","note":""}]},{"w":"焼く","r":"やく","m":"nướng, rán","ex":[{"jp":"**焼いた**パンとコーヒーが毎朝の食事だ。","kana":"やいた　パンと　コーヒーが　まいあさの　しょくじだ。","vi":"Bánh mì nướng và cà phê là bữa ăn mỗi sáng của tôi.","note":"焼く chia thể た (焼いた) để bổ nghĩa cho パン."}]},{"w":"延焼","r":"えんしょう","m":"cháy lan","ex":[{"jp":"**延焼**を防ぐために、必死に消火する。","kana":"えんしょうを　ふせぐ　ために、ひっしに　しょうか　する。","vi":"Ra sức dập lửa để ngăn cháy lan.","note":""}]},{"w":"日焼け","r":"ひやけ","m":"cháy nắng","ex":[{"jp":"**日焼け**しすぎて、全身真っ赤になった。","kana":"ひやけ　しすぎて、ぜんしん　まっかに　なった。","vi":"Phơi nắng quá nhiều nên toàn thân đỏ rực.","note":""}]},{"w":"器","r":"うつわ","m":"đồ đựng, bát đĩa","ex":[{"jp":"料理を**器**にもってテーブルに運ぶ。","kana":"りょうりを　うつわに　もって　テーブルに　はこぶ。","vi":"Bày món ăn ra đĩa rồi mang ra bàn.","note":"もって là 盛る（もる）= bày, xếp đồ ăn lên đĩa. Khung từ ở trang 15–16 chỉ in 9 từ và thiếu 器; đáp án trong PDF ghi 器."}]},{"w":"食器","r":"しょっき","m":"bát đĩa, dụng cụ ăn uống","ex":[{"jp":"夕食に使った**食器**を洗う。","kana":"ゆうしょくに　つかった　しょっきを　あらう。","vi":"Rửa bát đĩa đã dùng trong bữa tối.","note":""}]}]},{"chap":"Chương 2 · 料理 (Nấu ăn)","name":"食材1","vi":"thực phẩm 1","words":[{"w":"卵","r":"たまご","m":"trứng","ex":[{"jp":"**卵**をわって、ボールに入れる。","kana":"たまごを　わって、ボールに　いれる。","vi":"Đập trứng rồi cho vào tô.","note":"ボール ở đây là cái tô trộn (bowl), không phải quả bóng."}]},{"w":"卵白","r":"らんぱく","m":"lòng trắng trứng","ex":[{"jp":"**卵白**にさとうを入れてよくあわ立てる。","kana":"らんぱくに　さとうを　いれて　よく　あわだてる。","vi":"Cho đường vào lòng trắng trứng rồi đánh bông thật kỹ.","note":""}]},{"w":"乳","r":"ちち","m":"sữa","ex":[{"jp":"山羊の**乳**を使ったチーズはおいしい。","kana":"やぎの　ちちを　つかった　チーズは　おいしい。","vi":"Phô mai làm từ sữa dê rất ngon.","note":""}]},{"w":"乳歯","r":"にゅうし","m":"răng sữa","ex":[{"jp":"永久歯が生え始め、**乳歯**がぬける。","kana":"えいきゅうしが　はえはじめ、にゅうしが　ぬける。","vi":"Răng vĩnh viễn bắt đầu mọc, răng sữa rụng đi.","note":""}]},{"w":"小麦粉","r":"こむぎこ","m":"bột mì","ex":[{"jp":"**小麦粉**はしっかりふるってください。","kana":"こむぎこは　しっかり　ふるって　ください。","vi":"Hãy rây bột mì thật kỹ.","note":"ふるう = rây (bột)."}]},{"w":"粉末","r":"ふんまつ","m":"dạng bột","ex":[{"jp":"**粉末**スープにお湯を入れる。","kana":"ふんまつ　スープに　おゆを　いれる。","vi":"Đổ nước nóng vào gói súp bột.","note":""}]},{"w":"粉薬","r":"こなぐすり","m":"thuốc bột","ex":[{"jp":"毎日、食後に二種類の**粉薬**を飲む。","kana":"まいにち、しょくごに　にしゅるいの　こなぐすりを　のむ。","vi":"Mỗi ngày tôi uống hai loại thuốc bột sau bữa ăn.","note":"薬 khi ghép sau 粉（こな）thì くすり đổi thành ぐすり."}]},{"w":"塩味","r":"しおあじ","m":"vị mặn, vị muối","ex":[{"jp":"**塩味**のラーメンを注文する。","kana":"しおあじの　ラーメンを　ちゅうもん　する。","vi":"Gọi mì ramen vị muối.","note":""}]},{"w":"塩","r":"しお","m":"muối","ex":[{"jp":"**塩**をひとつまみ入れると味が変わる。","kana":"しおを　ひとつまみ　いれると　あじが　かわる。","vi":"Cho một nhúm muối vào là vị thay đổi.","note":""}]},{"w":"塩素","r":"えんそ","m":"clo","ex":[{"jp":"じょうすいきで水道の**塩素**を取る。","kana":"じょうすいきで　すいどうの　えんそを　とる。","vi":"Dùng máy lọc nước để khử clo trong nước máy.","note":"じょうすいき là 浄水器 = máy lọc nước."}]}]},{"chap":"Chương 2 · 料理 (Nấu ăn)","name":"食材2","vi":"thực phẩm 2","words":[{"w":"野菜","r":"やさい","m":"rau","ex":[{"jp":"緑黄色**野菜**をたくさん食べる。","kana":"りょくおうしょく　やさいを　たくさん　たべる。","vi":"Ăn nhiều rau củ màu xanh đậm và vàng.","note":"緑黄色野菜 là nhóm rau củ đậm màu như cà rốt, rau bina, bí đỏ."}]},{"w":"菜の花","r":"なのはな","m":"hoa cải","ex":[{"jp":"春になると**菜の花**で一面黄色になる。","kana":"はるに　なると　なのはなで　いちめん　きいろに　なる。","vi":"Hễ sang xuân là hoa cải nở vàng rực cả một vùng.","note":""}]},{"w":"成果","r":"せいか","m":"thành quả","ex":[{"jp":"日ごろの練習の**成果**を出す。","kana":"ひごろの　れんしゅうの　せいかを　だす。","vi":"Phát huy thành quả của việc luyện tập hằng ngày.","note":""}]},{"w":"果たす","r":"はたす","m":"hoàn thành, thực hiện","ex":[{"jp":"何があっても彼女との約束を**果たす**。","kana":"なにが　あっても　かのじょとの　やくそくを　はたす。","vi":"Dù có chuyện gì tôi cũng sẽ giữ trọn lời hứa với cô ấy.","note":""}]},{"w":"果実酒","r":"かじつしゅ","m":"rượu trái cây","ex":[{"jp":"いろいろな**果実酒**を作る。","kana":"いろいろな　かじつしゅを　つくる。","vi":"Làm nhiều loại rượu trái cây.","note":""}]},{"w":"豆腐","r":"とうふ","m":"đậu phụ","ex":[{"jp":"低カロリーの**豆腐**はダイエットにいい。","kana":"ていカロリーの　とうふは　ダイエットに　いい。","vi":"Đậu phụ ít calo nên tốt cho việc ăn kiêng.","note":""}]},{"w":"豆","r":"まめ","m":"đậu","ex":[{"jp":"2月のせつぶんの日は**豆**まきをする。","kana":"にがつの　せつぶんの　ひは　まめまきを　する。","vi":"Vào ngày Setsubun tháng 2, người ta rải đậu.","note":"節分（せつぶん）là ngày trước lập xuân; 豆まき là tục ném đậu để xua quỷ, đón may mắn."}]},{"w":"大豆","r":"だいず","m":"đậu nành","ex":[{"jp":"**大豆**からしょう油やみそが作られる。","kana":"だいずから　しょうゆや　みそが　つくられる。","vi":"Xì dầu và miso được làm từ đậu nành.","note":"豆 trong 大豆 đọc là ず, trong 豆腐 đọc là とう."}]},{"w":"空き缶","r":"あきかん","m":"lon rỗng","ex":[{"jp":"川辺の**空き缶**を拾う活動にさんかする。","kana":"かわべの　あきかんを　ひろう　かつどうに　さんか　する。","vi":"Tham gia hoạt động nhặt lon rỗng ở bờ sông.","note":""}]},{"w":"缶","r":"かん","m":"lon","ex":[{"jp":"**缶**コーヒーを飲んで一休みする。","kana":"かんコーヒーを　のんで　ひとやすみ　する。","vi":"Uống cà phê lon rồi nghỉ một lát.","note":""}]}]},{"chap":"Chương 2 · 料理 (Nấu ăn)","name":"数え方","vi":"cách đếm","words":[{"w":"一杯","r":"いっぱい","m":"một ly; đầy, nhiều","ex":[{"jp":"**一杯**飲んでから帰ることにする。","kana":"いっぱい　のんでから　かえる　ことに　する。","vi":"Tôi quyết định uống một ly rồi mới về.","note":""}]},{"w":"乾杯","r":"かんぱい","m":"cạn ly","ex":[{"jp":"二人の幸せを願って**乾杯**した。","kana":"ふたりの　しあわせを　ねがって　かんぱい　した。","vi":"Mọi người đã nâng ly chúc hai người hạnh phúc.","note":""}]},{"w":"枚数","r":"まいすう","m":"số tờ","ex":[{"jp":"コピーしたプリントの**枚数**を確認する。","kana":"コピー　した　プリントの　まいすうを　かくにん　する。","vi":"Kiểm tra số tờ tài liệu đã photo.","note":""}]},{"w":"二枚目","r":"にまいめ","m":"đẹp trai; tờ thứ hai","ex":[{"jp":"モデルの彼はさすがに**二枚目**だ。","kana":"モデルの　かれは　さすがに　にまいめだ。","vi":"Anh ấy là người mẫu nên quả nhiên đẹp trai.","note":"二枚目 nghĩa đen là \"tấm thứ hai\". Ngày xưa ở nhà hát kabuki, tấm biển thứ hai ghi tên diễn viên đóng vai chàng trai đẹp, nên từ này thành nghĩa \"người đàn ông đẹp trai\"."}]},{"w":"二匹","r":"にひき","m":"hai con (vật nhỏ)","ex":[{"jp":"道に**二匹**の子猫が捨てられている。","kana":"みちに　にひきの　こねこが　すてられて　いる。","vi":"Có hai chú mèo con bị bỏ rơi trên đường.","note":""}]},{"w":"匹敵","r":"ひってき","m":"ngang tầm, sánh ngang","ex":[{"jp":"彼はプロに**匹敵**する絵の才能を持つ。","kana":"かれは　プロに　ひってき　する　えの　さいのうを　もつ。","vi":"Anh ấy có tài năng hội họa sánh ngang dân chuyên nghiệp.","note":"N に　匹敵する = ngang tầm với N."}]},{"w":"計量","r":"けいりょう","m":"cân đo","ex":[{"jp":"おかし作りは**計量**がポイントだ。","kana":"おかしづくりは　けいりょうが　ポイントだ。","vi":"Làm bánh kẹo thì việc cân đo là điểm mấu chốt.","note":""}]},{"w":"分量","r":"ぶんりょう","m":"lượng, liều lượng","ex":[{"jp":"**分量**をまちがえたのか、味がおかしい。","kana":"ぶんりょうを　まちがえたのか、あじが　おかしい。","vi":"Không biết có phải cho sai lượng không mà vị lạ quá.","note":"計量 là hành động cân đo, 分量 là lượng (bao nhiêu gam, bao nhiêu thìa) của nguyên liệu. Câu 7 nói về việc cân đo, câu 8 nói về lượng bị cho sai."}]},{"w":"重量","r":"じゅうりょう","m":"trọng lượng","ex":[{"jp":"くうこうでは荷物の**重量**検査がある。","kana":"くうこうでは　にもつの　じゅうりょう　けんさが　ある。","vi":"Ở sân bay có kiểm tra trọng lượng hành lý.","note":""}]}]}];
+const KDECK = [{"name":"生活1","kanji":[{"c":"起","hv":"KHỞI","kun":["おき.る","お.こる","お.こす"],"on":["キ"],"words":[{"w":"起きる","r":"おきる","m":"thức dậy, xảy ra"},{"w":"起こす","r":"おこす","m":"đánh thức, gây ra"},{"w":"起こる","r":"おこる","m":"xảy ra"},{"w":"起床","r":"きしょう","m":"thức dậy"}]},{"c":"寝","hv":"TẨM","kun":["ね.る","ね.かす"],"on":["シン"],"words":[{"w":"寝る","r":"ねる","m":"ngủ"},{"w":"寝かす","r":"ねかす","m":"cho (con) ngủ"},{"w":"寝室","r":"しんしつ","m":"phòng ngủ"},{"w":"寝台車","r":"しんだいしゃ","m":"xe giường nằm"}]},{"c":"浴","hv":"DỤC","kun":["あ.びる"],"on":["ヨク"],"words":[{"w":"浴びる","r":"あびる","m":"tắm"},{"w":"浴室","r":"よくしつ","m":"phòng tắm"},{"w":"日光浴","r":"にっこうよく","m":"tắm nắng"}]},{"c":"湯","hv":"THANG","kun":["ゆ"],"on":["トウ"],"words":[{"w":"お湯","r":"おゆ","m":"nước nóng"},{"w":"熱湯","r":"ねっとう","m":"nước sôi"},{"w":"銭湯","r":"せんとう","m":"nhà tắm công cộng"}]}]},{"name":"生活2","kanji":[{"c":"洗","hv":"TẨY","kun":["あら.う"],"on":["セン"],"words":[{"w":"洗う","r":"あらう","m":"giặt, rửa"},{"w":"洗剤","r":"せんざい","m":"chất tẩy rửa, xà phòng"},{"w":"洗浄","r":"せんじょう","m":"làm sạch"},{"w":"洗面所","r":"せんめんじょ","m":"chậu/bồn rửa mặt"}]},{"c":"濯","hv":"TRẠC","kun":[],"on":["タク"],"words":[{"w":"洗濯","r":"せんたく","m":"giặt giũ"},{"w":"洗濯機","r":"せんたくき","m":"máy giặt"}]},{"c":"干","hv":"CAN","kun":["ほ.す","ひ.る"],"on":["カン"],"words":[{"w":"干す","r":"ほす","m":"phơi"},{"w":"干る","r":"ひる","m":"khô, cạn"},{"w":"干物","r":"ひもの","m":"đồ khô (cá, mực, tôm, bò…)"},{"w":"若干","r":"じゃっかん","m":"một chút, một ít (若干名: tuyển một vài người)"}]},{"c":"活","hv":"HOẠT","kun":[],"on":["カツ"],"words":[{"w":"生活","r":"せいかつ","m":"cuộc sống"},{"w":"活動","r":"かつどう","m":"hoạt động"},{"w":"活発","r":"かっぱつ","m":"hoạt bát, sôi nổi"},{"w":"活気","r":"かっき","m":"sôi động, đầy sức sống"}]}]},{"name":"ゴミ","kanji":[{"c":"拾","hv":"THẬP","kun":["ひろ.う"],"on":["シュウ","ジュウ"],"words":[{"w":"拾う","r":"ひろう","m":"nhặt"},{"w":"拾得物","r":"しゅうとくぶつ","m":"đồ nhặt được"},{"w":"拾万円","r":"じゅうまんえん","m":"100.000 yên (拾 là cách viết trang trọng của 十)"}]},{"c":"捨","hv":"XẢ","kun":["す.てる"],"on":["シャ"],"words":[{"w":"捨てる","r":"すてる","m":"bỏ, vứt bỏ"},{"w":"四捨五入","r":"ししゃごにゅう","m":"làm tròn"}]},{"c":"燃","hv":"NHIÊN","kun":["も.える","も.やす"],"on":["ネン"],"words":[{"w":"燃える","r":"もえる","m":"cháy"},{"w":"燃やす","r":"もやす","m":"đốt"},{"w":"燃料","r":"ねんりょう","m":"nhiên liệu"}]},{"c":"袋","hv":"ĐẠI","kun":["ふくろ"],"on":["タイ"],"words":[{"w":"袋","r":"ふくろ","m":"túi"},{"w":"紙袋","r":"かみぶくろ","m":"túi giấy"},{"w":"福袋","r":"ふくぶくろ","m":"túi quà may mắn"}]}]},{"name":"カレンダー1","kanji":[{"c":"曜","hv":"DIỆU","kun":[],"on":["ヨウ"],"words":[{"w":"日曜日","r":"にちようび","m":"chủ nhật"},{"w":"火曜日","r":"かようび","m":"thứ ba"}]},{"c":"末","hv":"MẠT","kun":["すえ"],"on":["マツ"],"words":[{"w":"末","r":"すえ","m":"cuối, phần cuối"},{"w":"末っ子","r":"すえっこ","m":"con út"},{"w":"週末","r":"しゅうまつ","m":"cuối tuần"},{"w":"期末","r":"きまつ","m":"cuối kỳ"},{"w":"結末","r":"けつまつ","m":"phần cuối, kết cục"}]},{"c":"昨","hv":"TẠC","kun":[],"on":["サク"],"words":[{"w":"昨日","r":"きのう","m":"hôm qua"},{"w":"昨晩","r":"さくばん","m":"tối hôm qua"},{"w":"昨年","r":"さくねん","m":"năm ngoái"}]},{"c":"翌","hv":"DỰC","kun":[],"on":["ヨク"],"words":[{"w":"翌朝","r":"よくあさ","m":"sáng hôm sau"},{"w":"翌日","r":"よくじつ","m":"ngày hôm sau"}]}]},{"name":"カレンダー2","kanji":[{"c":"予","hv":"DỰ","kun":[],"on":["ヨ"],"words":[{"w":"天気予報","r":"てんきよほう","m":"dự báo thời tiết"},{"w":"予防","r":"よぼう","m":"dự phòng, phòng ngừa"},{"w":"予想","r":"よそう","m":"dự đoán"}]},{"c":"定","hv":"ĐỊNH","kun":["さだ.まる","さだ.める","さだ.か"],"on":["テイ","ジョウ"],"words":[{"w":"予定","r":"よてい","m":"dự định, kế hoạch"},{"w":"定かな","r":"さだかな","m":"rõ ràng"},{"w":"定める","r":"さだめる","m":"quyết định, lập ra, đề ra"},{"w":"定年","r":"ていねん","m":"nghỉ hưu"},{"w":"定規","r":"じょうぎ","m":"cái thước"}]},{"c":"用","hv":"DỤNG","kun":["もち.いる"],"on":["ヨウ"],"words":[{"w":"用いる","r":"もちいる","m":"sử dụng"},{"w":"〜用","r":"〜よう","m":"hậu tố sau danh từ: dành cho N"},{"w":"利用","r":"りよう","m":"sử dụng"}]},{"c":"事","hv":"SỰ","kun":["こと"],"on":["ジ"],"words":[{"w":"用事","r":"ようじ","m":"việc bận"},{"w":"大事","r":"だいじ","m":"quan trọng"},{"w":"仕事","r":"しごと","m":"công việc"}]}]},{"name":"作る1","kanji":[{"c":"熱","hv":"NHIỆT","kun":["あつ.い"],"on":["ネツ"],"words":[{"w":"熱い","r":"あつい","m":"nóng"},{"w":"熱","r":"ねつ","m":"sốt"},{"w":"高熱","r":"こうねつ","m":"sốt cao"},{"w":"加熱","r":"かねつ","m":"gia nhiệt, tăng nhiệt"}]},{"c":"冷","hv":"LÃNH","kun":["ひ.える","ひ.やす","さ.める","さ.ます","つめ.たい"],"on":["レイ"],"words":[{"w":"冷える","r":"ひえる","m":"trở nên lạnh"},{"w":"冷やす","r":"ひやす","m":"làm lạnh"},{"w":"冷たい","r":"つめたい","m":"lạnh, buốt"},{"w":"冷める","r":"さめる","m":"trở nên nguội"},{"w":"冷蔵庫","r":"れいぞうこ","m":"tủ lạnh"},{"w":"冷静","r":"れいせい","m":"bình tĩnh"}]},{"c":"温","hv":"ÔN","kun":["あたた.まる","あたた.める","あたた.かい","あたた.か"],"on":["オン"],"words":[{"w":"温まる","r":"あたたまる","m":"trở nên ấm, nóng"},{"w":"温める","r":"あたためる","m":"làm ấm, hâm nóng"},{"w":"温かい","r":"あたたかい","m":"ấm"},{"w":"気温","r":"きおん","m":"nhiệt độ không khí"},{"w":"体温","r":"たいおん","m":"nhiệt độ cơ thể"}]},{"c":"度","hv":"ĐỘ","kun":["たび"],"on":["ド","ト","タク"],"words":[{"w":"温度","r":"おんど","m":"nhiệt độ (nói chung)"},{"w":"〜度","r":"〜ど","m":"〜 độ"},{"w":"度","r":"たび","m":"mỗi khi, mỗi lần"},{"w":"支度","r":"したく","m":"sự chuẩn bị"}]}]},{"name":"作る2","kanji":[{"c":"材","hv":"TÀI","kun":[],"on":["ザイ"],"words":[{"w":"材料","r":"ざいりょう","m":"vật liệu, nguyên liệu"},{"w":"木材","r":"もくざい","m":"gỗ, vật liệu gỗ"},{"w":"人材","r":"じんざい","m":"nhân tài, nhân lực"}]},{"c":"型","hv":"HÌNH","kun":["かた"],"on":["ケイ"],"words":[{"w":"型","r":"かた","m":"kiểu, mẫu, nhóm"},{"w":"血液型","r":"けつえきがた","m":"nhóm máu"},{"w":"典型的な","r":"てんけいてきな","m":"điển hình"},{"w":"模型","r":"もけい","m":"mô hình"}]},{"c":"焼","hv":"THIÊU","kun":["や.ける","や.く"],"on":["ショウ"],"words":[{"w":"焼く","r":"やく","m":"nướng, rán"},{"w":"焼ける","r":"やける","m":"bị cháy, được nướng"},{"w":"日焼け","r":"ひやけ","m":"cháy nắng"},{"w":"延焼","r":"えんしょう","m":"cháy lan"}]},{"c":"器","hv":"KHÍ","kun":["うつわ"],"on":["キ"],"words":[{"w":"器","r":"うつわ","m":"chậu, bát, đồ đựng"},{"w":"食器","r":"しょっき","m":"dụng cụ ăn uống"}]}]},{"name":"食材1","kanji":[{"c":"卵","hv":"NOÃN","kun":["たまご"],"on":["ラン"],"words":[{"w":"卵","r":"たまご","m":"trứng"},{"w":"卵白","r":"らんぱく","m":"lòng trắng trứng"}]},{"c":"乳","hv":"NHŨ","kun":["ちち","ち"],"on":["ニュウ"],"words":[{"w":"乳","r":"ちち","m":"sữa"},{"w":"乳歯","r":"にゅうし","m":"răng sữa"},{"w":"牛乳","r":"ぎゅうにゅう","m":"sữa bò"}]},{"c":"粉","hv":"PHẤN","kun":["こな","こ"],"on":["フン"],"words":[{"w":"小麦粉","r":"こむぎこ","m":"bột mì"},{"w":"粉末","r":"ふんまつ","m":"dạng bột mịn"},{"w":"粉薬","r":"こなぐすり","m":"thuốc bột"},{"w":"花粉症","r":"かふんしょう","m":"dị ứng phấn hoa"}]},{"c":"塩","hv":"DIÊM","kun":["しお"],"on":["エン"],"words":[{"w":"塩","r":"しお","m":"muối"},{"w":"塩味","r":"しおあじ","m":"vị mặn"},{"w":"塩素","r":"えんそ","m":"clo"}]}]}];
+const KEY = "kanji-flashcard-n3-v3";
+
+/* ---------- dữ liệu ---------- */
+const CARDS = [];
+DECK.forEach((sec, si) => sec.words.forEach(w => CARDS.push({
+  id: sec.name + "|" + w.w, kind: "word", si, chap: sec.chap, secName: sec.name, secVi: sec.vi,
+  w: w.w, r: w.r, m: w.m, ex: w.ex || []
+})));
+const KCARDS = [];
+KDECK.forEach(sec => { const d = DECK.find(x => x.name === sec.name);
+  sec.kanji.forEach(k => KCARDS.push({ id: "K|" + k.c, kind: "kanji", secName: sec.name, secVi: d ? d.vi : "", c: k.c, hv: k.hv, kun: k.kun, on: k.on, words: k.words })); });
+const cardsOf = () => S.kind === "kanji" ? KCARDS : CARDS;
+const CHAPTERS = [...new Set(DECK.map(s => s.chap))];
+
+/* ---------- trạng thái ---------- */
+const LEARNED_UNTIL = "食材1";  // đang học đến bài này; các bài sau chưa chọn sẵn
+const defaults = { kind: "kanji", known: {}, sel: DECK.slice(0, DECK.findIndex(s => s.name === LEARNED_UNTIL) + 1).map(s => s.name), dir: "kanji", shuffle: true, only: false, hint: false };
+let S = Object.assign({}, defaults);
+try { const saved = JSON.parse(localStorage.getItem(KEY) || "null"); if (saved) S = Object.assign({}, defaults, saved); } catch (e) {}
+function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+
+let tab = "study", showSettings = false, queue = [], total = 0, flipped = false, session = {again: 0};
+
+const $ = (s, r = document) => r.querySelector(s);
+const esc = t => String(t).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const jpHtml = t => esc(t).replace(/\*\*(.+?)\*\*/g, "<mark>$1</mark>");
+
+function pool() {
+  return cardsOf().filter(c => S.sel.includes(c.secName) && (!S.only || !S.known[c.id]));
+}
+function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function buildQueue() {
+  queue = pool();
+  if (S.shuffle) shuffle(queue);
+  total = queue.length; flipped = false; session = {again: 0};
+}
+function knownCount() { return cardsOf().filter(c => S.known[c.id]).length; }
+
+/* ---------- đọc to (nếu trình duyệt hỗ trợ) ---------- */
+function speak(text) {
+  try {
+    const u = new SpeechSynthesisUtterance(text); u.lang = "ja-JP"; u.rate = 0.85;
+    speechSynthesis.cancel(); speechSynthesis.speak(u);
+  } catch (e) {}
+}
+const canSpeak = (() => { try { return "speechSynthesis" in window; } catch (e) { return false; } })();
+
+/* ---------- vẽ giao diện ---------- */
+function render() {
+  $("#subtitle").textContent = cardsOf().length + (S.kind === "kanji" ? " chữ Hán đơn" : " từ ghép") + " · đã nhớ " + knownCount();
+  $("#tab-study").setAttribute("aria-selected", tab === "study");
+  $("#tab-list").setAttribute("aria-selected", tab === "list");
+  if (tab === "study") renderStudy(); else renderList();
+}
+
+function settingsHtml() {
+  const chap = CHAPTERS.map(ch => {
+    const chips = DECK.filter(s => s.chap === ch).map(s =>
+      `<button class="chip" data-sec="${esc(s.name)}" aria-pressed="${S.sel.includes(s.name)}">${esc(s.name)} <span style="opacity:.7">· ${esc(s.vi)}</span></button>`).join("");
+    return `<div class="chapter"><h2>${esc(ch)}</h2><div class="chips">${chips}</div></div>`;
+  }).join("");
+  return `<section class="panel" aria-label="Cài đặt bộ thẻ">
+    ${chap}
+    <div class="row" style="margin:6px 0 12px">
+      <button class="link" id="all">Chọn tất cả</button><button class="link" id="none">Bỏ chọn hết</button>
+    </div>
+    <div class="row">
+      <span class="seg" role="group" aria-label="Loại thẻ">
+        <button data-kind="kanji" aria-pressed="${S.kind === "kanji"}">Chữ Hán đơn</button>
+        <button data-kind="word" aria-pressed="${S.kind === "word"}">Từ ghép</button>
+      </span>
+      <span class="seg" role="group" aria-label="Hướng học">
+        <button data-dir="kanji" aria-pressed="${S.dir === "kanji"}">Kanji → nghĩa</button>
+        <button data-dir="meaning" aria-pressed="${S.dir === "meaning"}">Nghĩa → kanji</button>
+      </span>
+      <label class="check" for="o-shuffle"><input type="checkbox" id="o-shuffle" ${S.shuffle ? "checked" : ""}>Trộn thẻ</label>
+      <label class="check" for="o-only"><input type="checkbox" id="o-only" ${S.only ? "checked" : ""}>Chỉ thẻ chưa nhớ</label>
+      <label class="check" for="o-hint"><input type="checkbox" id="o-hint" ${S.hint ? "checked" : ""}>Gợi ý cách đọc</label>
+    </div>
+  </section>`;
+}
+
+function renderStudy() {
+  const done = total - queue.length;
+  let html = `<div style="display:flex;flex-direction:column;gap:14px">
+    <button class="link settings-toggle" id="toggle-settings" aria-expanded="${showSettings}">${showSettings ? "Ẩn cài đặt bộ thẻ" : "Chọn bài và cài đặt"} (${S.sel.length}/${DECK.length} bài · ${pool().length} thẻ)</button>
+    ${showSettings ? settingsHtml() : ""}`;
+
+  if (total === 0) {
+    html += `<div class="panel empty">Không có thẻ nào để học. ${S.only ? "Bạn đã nhớ hết các thẻ đã chọn, hãy tắt “Chỉ thẻ chưa nhớ” để ôn lại." : "Hãy chọn ít nhất một bài."}</div></div>`;
+    $("#view").innerHTML = html; bindStudy(); return;
+  }
+  if (queue.length === 0) {
+    const left = pool().filter(c => !S.known[c.id]).length;
+    html += `<div class="panel done"><h2>Xong ${total} thẻ</h2>
+      <p>Lượt này bạn bấm “Chưa nhớ” ${session.again} lần. Tổng đã nhớ: ${knownCount()}/${cardsOf().length} thẻ.</p>
+      <div class="actions" style="width:100%;max-width:420px;margin-top:8px">
+        <button class="btn" id="again-all">Học lại từ đầu</button>
+        ${left ? `<button class="btn primary" id="again-unknown">Ôn ${left} thẻ chưa nhớ</button>` : ""}
+      </div></div></div>`;
+    $("#view").innerHTML = html; bindStudy(); return;
+  }
+
+  const c = queue[0];
+  const pct = Math.round(done / total * 100);
+  html += `<div class="progress"><span class="known-count">Thẻ ${done + 1}/${total}</span><div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${done}"><i style="width:${pct}%"></i></div><span class="known-count">còn ${queue.length}</span></div>`;
+
+  const tag = `<span class="tag">${esc(c.secName)} · ${esc(c.secVi)}</span>`;
+  const speakBtn = canSpeak ? `<button class="speak" id="speak" aria-label="Nghe đọc">🔊 Nghe</button>` : "";
+
+  if (!flipped) {
+    let front;
+    if (c.kind === "kanji") {
+      front = S.dir === "kanji"
+        ? `<div class="s-circle big">${esc(c.c)}</div>${S.hint ? `<div class="hv">${esc(c.hv)}</div>` : ""}`
+        : `<div class="meaning-big hv-big">${esc(c.hv)}</div><div class="hint">${esc(c.words.slice(0, 3).map(w => w.m).join(" · "))}</div>`;
+    } else {
+      front = S.dir === "kanji"
+        ? `<div class="kanji">${esc(c.w)}</div>${S.hint ? `<div class="reading">${esc(c.r)}</div>` : ""}`
+        : `<div class="meaning-big">${esc(c.m)}</div>${S.hint ? `<div class="reading">${esc(c.r)}</div>` : ""}`;
+    }
+    html += `<div class="card${c.kind === "kanji" ? " slide-card" : ""}" id="card" role="button" tabindex="0" aria-label="Mặt trước. Bấm để lật thẻ">${tag}${front}<div class="hint">Bấm để lật</div></div>
+      <div class="actions"><button class="btn primary" id="flip">Lật thẻ <small>Space</small></button></div>`;
+  } else {
+    const ex = (c.ex || []).map(e => `<div class="example">
+        <div class="jp">${jpHtml(e.jp)}</div>
+        ${e.kana ? `<div class="kana">${esc(e.kana)}</div>` : ""}
+        ${e.vi ? `<div class="vi">${esc(e.vi)}</div>` : ""}
+        ${e.note ? `<div class="note">${esc(e.note)}</div>` : ""}
+      </div>`).join("");
+    const fmt = a => a.length ? a.map(esc).join("　") : "—";
+    const body = c.kind === "kanji"
+      ? `<div class="slide">
+          <div class="s-hv">${esc(c.hv)}</div>
+          <div class="s-side">
+            <div class="s-circle">${esc(c.c)}</div>
+            <div class="s-box">
+              <div class="s-h">訓読み</div><div class="s-b">${c.kun.length ? c.kun.map(k => esc(k.replace(".", "．"))).join("<br>") : "&nbsp;"}</div>
+              <div class="s-h">音読み</div><div class="s-b">${c.on.map(esc).join("<br>")}</div>
+            </div>
+          </div>
+          <div class="s-words">${c.words.map(w => `<div>${esc(w.w)}（${esc(w.r)}）：${esc(w.m)}</div>`).join("")}</div>
+        </div>`
+      : `<div class="kanji small">${esc(c.w)}</div>
+        <div class="reading">${esc(c.r)}</div>
+        <div class="meaning">${esc(c.m)}</div>
+        ${ex}`;
+    html += `<div class="card back${c.kind === "kanji" ? " slide-card" : ""}" id="card">${tag}${speakBtn}${body}
+      </div>
+      <div class="actions">
+        <button class="btn bad" id="no">Chưa nhớ <small>←</small></button>
+        <button class="btn good" id="yes">Nhớ rồi <small>→</small></button>
+      </div>`;
+  }
+  html += `<div class="keys">Phím tắt: Space lật thẻ · ← chưa nhớ · → nhớ rồi</div></div>`;
+  $("#view").innerHTML = html; bindStudy();
+}
+
+function bindStudy() {
+  const on = (sel, fn) => { const el = $(sel); if (el) el.addEventListener("click", fn); };
+  on("#toggle-settings", () => { showSettings = !showSettings; render(); });
+  document.querySelectorAll("[data-sec]").forEach(b => b.addEventListener("click", () => {
+    const n = b.dataset.sec; S.sel = S.sel.includes(n) ? S.sel.filter(x => x !== n) : [...S.sel, n]; save(); buildQueue(); render();
+  }));
+  on("#all", () => { S.sel = DECK.map(s => s.name); save(); buildQueue(); render(); });
+  on("#none", () => { S.sel = []; save(); buildQueue(); render(); });
+  document.querySelectorAll("[data-kind]").forEach(b => b.addEventListener("click", () => { S.kind = b.dataset.kind; save(); buildQueue(); render(); }));
+  document.querySelectorAll("[data-dir]").forEach(b => b.addEventListener("click", () => { S.dir = b.dataset.dir; save(); flipped = false; render(); }));
+  [["#o-shuffle","shuffle",true],["#o-only","only",true],["#o-hint","hint",false]].forEach(([sel, key, rebuild]) => {
+    const el = $(sel); if (el) el.addEventListener("change", () => { S[key] = el.checked; save(); if (rebuild) buildQueue(); render(); });
+  });
+  on("#flip", flip);
+  const card = $("#card");
+  if (card && !flipped) { card.addEventListener("click", flip); card.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); flip(); } }); }
+  on("#no", () => rate(false)); on("#yes", () => rate(true));
+  on("#speak", () => { const c = queue[0]; speak(c.kind === "kanji" ? c.words[0].r : c.r); });
+  on("#again-all", () => { buildQueue(); render(); });
+  on("#again-unknown", () => { S.only = true; save(); buildQueue(); render(); });
+}
+
+function flip() { if (queue.length && !flipped) { flipped = true; render(); } }
+function rate(good) {
+  if (!queue.length || !flipped) return;
+  const c = queue.shift();
+  if (good) S.known[c.id] = true;
+  else { delete S.known[c.id]; session.again++; queue.splice(Math.min(4, queue.length), 0, c); }
+  save(); flipped = false; render();
+}
+
+/* ---------- danh sách ---------- */
+function renderList() {
+  const secs = DECK.map(s => {
+    const rows = cardsOf().filter(c => c.secName === s.name).map(c => `<div class="word">
+        <div class="k">${esc(c.kind === "kanji" ? c.c : c.w)}</div>
+        <div class="m"><span class="r">${c.kind === "kanji" ? esc(c.hv + " · 訓 " + (c.kun.join(" ") || "—") + " · 音 " + c.on.join(" ")) : esc(c.r)}</span>${c.kind === "kanji" ? esc(c.words.map(w => w.w + "（" + w.r + "）" + w.m).join("; ")) : esc(c.m)}</div>
+        <button class="st" data-id="${esc(c.id)}" aria-pressed="${!!S.known[c.id]}">${S.known[c.id] ? "Đã nhớ" : "Chưa nhớ"}</button>
+      </div>`).join("");
+    if (!rows) return "";
+    return `<section class="list-sec panel"><h3>${esc(s.name)} <span>· ${esc(s.vi)} · ${esc(s.chap)}</span></h3>${rows}</section>`;
+  }).join("");
+  $("#view").innerHTML = `<div style="display:flex;flex-direction:column;gap:0">${secs}</div>`;
+  document.querySelectorAll(".st").forEach(b => b.addEventListener("click", () => {
+    const id = b.dataset.id; if (S.known[id]) delete S.known[id]; else S.known[id] = true; save(); render();
+  }));
+}
+
+/* ---------- sự kiện chung ---------- */
+$("#tab-study").addEventListener("click", () => { tab = "study"; render(); });
+$("#tab-list").addEventListener("click", () => { tab = "list"; render(); });
+document.addEventListener("keydown", e => {
+  if (tab !== "study" || e.target.closest("input, textarea, select")) return;
+  if (e.key === " " || e.key === "Enter") { if (e.target.closest("button, [role=button]") && e.target.id !== "card") return; e.preventDefault(); if (!flipped) flip(); }
+  else if (e.key === "ArrowLeft") rate(false);
+  else if (e.key === "ArrowRight") rate(true);
+  else if (e.key === "ArrowUp" || e.key === "ArrowDown") { e.preventDefault(); if (!flipped) flip(); }
+});
+
+buildQueue(); render();
+</script>
+</body>
+</html>
