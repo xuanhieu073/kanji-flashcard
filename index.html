@@ -251,10 +251,6 @@ function settingsHtml() {
       <button class="link" id="all">Chọn tất cả</button><button class="link" id="none">Bỏ chọn hết</button>
     </div>
     <div class="row">
-      <span class="seg" role="group" aria-label="Loại thẻ">
-        <button data-kind="kanji" aria-pressed="${S.kind === "kanji"}">Chữ Hán đơn</button>
-        <button data-kind="word" aria-pressed="${S.kind === "word"}">Từ ghép</button>
-      </span>
       <span class="seg" role="group" aria-label="Hướng học">
         <button data-dir="kanji" aria-pressed="${S.dir === "kanji"}">Kanji → nghĩa</button>
         <button data-dir="meaning" aria-pressed="${S.dir === "meaning"}">Nghĩa → kanji</button>
@@ -269,6 +265,10 @@ function settingsHtml() {
 function renderStudy() {
   const done = total - queue.length;
   let html = `<div style="display:flex;flex-direction:column;gap:14px">
+    <div class="seg kind-seg" role="group" aria-label="Loại thẻ" style="display:flex">
+      <button style="flex:1;padding:10px 12px;font-weight:600" data-kind="kanji" aria-pressed="${S.kind === "kanji"}">Chữ Hán đơn (${KCARDS.filter(c => S.sel.includes(c.secName)).length})</button>
+      <button style="flex:1;padding:10px 12px;font-weight:600" data-kind="word" aria-pressed="${S.kind === "word"}">Từ ghép / từ vựng (${CARDS.filter(c => S.sel.includes(c.secName)).length})</button>
+    </div>
     <button class="link settings-toggle" id="toggle-settings" aria-expanded="${showSettings}">${showSettings ? "Ẩn cài đặt bộ thẻ" : "Chọn bài và cài đặt"} (${S.sel.length}/${DECK.length} bài · ${pool().length} thẻ)</button>
     ${showSettings ? settingsHtml() : ""}`;
 
