@@ -194,9 +194,9 @@ DECK.forEach((sec, si) => sec.words.forEach(w => CARDS.push({
 const KCARDS = [];
 KDECK.forEach(sec => { const d = DECK.find(x => x.name === sec.name);
   sec.kanji.forEach(k => KCARDS.push({ id: "K|" + k.c, kind: "kanji", secName: sec.name, secVi: d ? d.vi : "", c: k.c, hv: k.hv, kun: k.kun, on: k.on, words: k.words })); });
-// Chế độ "Chữ Hán" gồm cả chữ Hán đơn lẫn từ vựng Mimikara mới; chế độ "Từ ghép" là các từ ghép của bài kanji.
+// Ba mục riêng: chữ Hán đơn, từ ghép của bài kanji, và từ vựng Mimikara.
 const isMimikara = c => c.secName.indexOf("Mimikara") === 0;
-const cardsFor = kind => kind === "kanji" ? KCARDS.concat(CARDS.filter(isMimikara)) : CARDS.filter(c => !isMimikara(c));
+const cardsFor = kind => kind === "kanji" ? KCARDS : kind === "vocab" ? CARDS.filter(isMimikara) : CARDS.filter(c => !isMimikara(c));
 const cardsOf = () => cardsFor(S.kind);
 const CHAPTERS = [...new Set(DECK.map(s => s.chap))];
 
@@ -236,7 +236,7 @@ const canSpeak = (() => { try { return "speechSynthesis" in window; } catch (e) 
 
 /* ---------- vẽ giao diện ---------- */
 function render() {
-  $("#subtitle").textContent = cardsOf().length + (S.kind === "kanji" ? " thẻ chữ Hán và từ mới" : " từ ghép") + " · đã nhớ " + knownCount();
+  $("#subtitle").textContent = cardsOf().length + ({ kanji: " chữ Hán đơn", word: " từ ghép", vocab: " từ vựng Mimikara" }[S.kind] || "") + " · đã nhớ " + knownCount();
   $("#tab-study").setAttribute("aria-selected", tab === "study");
   $("#tab-list").setAttribute("aria-selected", tab === "list");
   if (tab === "study") renderStudy(); else renderList();
@@ -269,8 +269,8 @@ function renderStudy() {
   const done = total - queue.length;
   let html = `<div style="display:flex;flex-direction:column;gap:14px">
     <div class="seg kind-seg" role="group" aria-label="Loại thẻ" style="display:flex">
-      <button style="flex:1;padding:10px 12px;font-weight:600" data-kind="kanji" aria-pressed="${S.kind === "kanji"}">Chữ Hán + từ mới (${cardsFor("kanji").filter(c => S.sel.includes(c.secName)).length})</button>
-      <button style="flex:1;padding:10px 12px;font-weight:600" data-kind="word" aria-pressed="${S.kind === "word"}">Từ ghép các bài (${cardsFor("word").filter(c => S.sel.includes(c.secName)).length})</button>
+      ${[["kanji", "Chữ Hán đơn"], ["word", "Từ ghép"], ["vocab", "Từ vựng Mimikara"]].map(([k, label]) =>
+        `<button style="flex:1;padding:10px 8px;font-weight:600" data-kind="${k}" aria-pressed="${S.kind === k}">${label} (${cardsFor(k).filter(c => S.sel.includes(c.secName)).length})</button>`).join("")}
     </div>
     <button class="link settings-toggle" id="toggle-settings" aria-expanded="${showSettings}">${showSettings ? "Ẩn cài đặt bộ thẻ" : "Chọn bài và cài đặt"} (${S.sel.length}/${DECK.length} bài · ${pool().length} thẻ)</button>
     ${showSettings ? settingsHtml() : ""}`;
