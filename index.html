@@ -54,13 +54,13 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .app { max-width: 720px; margin: 0 auto; padding: 16px 16px 40px; display: flex; flex-direction: column; gap: 14px; }
 
 header { display: flex; align-items: center; gap: 12px; }
-.seal { width: 38px; height: 38px; flex: none; display: grid; place-items: center; background: var(--seal); color: #fff; font-family: var(--font-jp); font-weight: 700; font-size: 22px; border-radius: 6px; transform: rotate(-4deg); }
-header h1 { font-size: 18px; margin: 0; line-height: 1.2; }
-header p { margin: 0; font-size: 13px; color: var(--muted); }
+.seal { width: 30px; height: 30px; flex: none; display: grid; place-items: center; background: var(--seal); color: #fff; font-family: var(--font-jp); font-weight: 700; font-size: 18px; border-radius: 5px; transform: rotate(-4deg); }
+header h1 { font-size: 16px; margin: 0; line-height: 1.2; }
+header p { margin: 0; font-size: 12px; color: var(--muted); }
 .spacer { flex: 1; }
 
-.tabs { display: flex; gap: 6px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 4px; }
-.tab { flex: 1; border: 0; background: transparent; border-radius: 9px; padding: 8px 10px; font-weight: 600; color: var(--muted); }
+.tabs { display: flex; gap: 4px; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 3px; }
+.tab { flex: 1; border: 0; background: transparent; border-radius: 8px; padding: 5px 8px; font-size: 13px; font-weight: 600; color: var(--muted); }
 .tab[aria-selected="true"] { background: var(--accent); color: var(--on-accent); }
 
 .panel { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 14px; }
@@ -68,24 +68,24 @@ header p { margin: 0; font-size: 13px; color: var(--muted); }
 .chapter { margin-bottom: 10px; }
 .chapter:last-child { margin-bottom: 0; }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; }
-.chip { border: 1px solid var(--line); background: var(--bg); border-radius: 999px; padding: 5px 12px; font-size: 14px; }
+.chip { border: 1px solid var(--line); background: var(--bg); border-radius: 999px; padding: 3px 10px; font-size: 13px; }
 .chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
 .row { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; }
 .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
-.seg button { border: 0; background: var(--bg); padding: 6px 12px; font-size: 14px; }
+.seg button { border: 0; background: var(--bg); padding: 4px 10px; font-size: 13px; }
 .seg button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
 .check { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; }
 .check input { width: 18px; height: 18px; accent-color: var(--accent); }
 .link { border: 0; background: none; color: var(--accent); padding: 2px 4px; font-size: 13px; text-decoration: underline; }
-.settings-toggle { align-self: flex-start; }
+.settings-toggle { align-self: flex-start; font-size: 12px; }
 
 .progress { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--muted); }
 .bar { flex: 1; height: 8px; background: var(--line); border-radius: 99px; overflow: hidden; }
 .bar > i { display: block; height: 100%; background: var(--good); width: 0; transition: width .25s; }
 .known-count { font-variant-numeric: tabular-nums; white-space: nowrap; }
 
-.card { position: relative; background: var(--surface); border: 1px solid var(--line); border-radius: 20px; min-height: 340px; padding: 28px 22px 22px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 10px; cursor: pointer; user-select: none; box-shadow: 0 1px 0 var(--line), 0 14px 30px -22px rgba(20, 30, 70, .45); }
-.card.back { cursor: default; user-select: text; justify-content: flex-start; }
+.card { position: relative; background: var(--surface); border: 1px solid var(--line); border-radius: 20px; height: 520px; padding: 28px 22px 22px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 10px; cursor: pointer; user-select: none; box-shadow: 0 1px 0 var(--line), 0 14px 30px -22px rgba(20, 30, 70, .45); }
+.card.back { cursor: default; user-select: text; justify-content: flex-start; overflow-y: auto; }
 .tag { position: absolute; top: 12px; left: 14px; font-size: 12px; color: var(--muted); }
 .speak { position: absolute; top: 8px; right: 10px; border: 1px solid var(--line); background: var(--bg); border-radius: 999px; padding: 4px 10px; font-size: 12px; }
 .kanji { font-family: var(--font-jp); font-weight: 700; font-size: clamp(56px, 17vw, 108px); line-height: 1.15; word-break: keep-all; overflow-wrap: anywhere; }
@@ -116,6 +116,7 @@ header p { margin: 0; font-size: 13px; color: var(--muted); }
 .s-words { grid-area: words; background: #f0c9b0; border-radius: 22px; padding: 16px 18px; display: flex; flex-direction: column; gap: 12px; font-weight: 700; font-size: 19px; line-height: 1.45; }
 .s-words .r { color: #111; }
 @media (max-width: 560px) {
+  .card.slide-card { height: 640px; }
   .slide { grid-template-columns: 1fr; grid-template-areas: "hv" "side" "words"; }
   .s-side { flex-direction: row; align-items: stretch; }
   .s-circle { width: 118px; height: 118px; font-size: 72px; }
@@ -154,7 +155,7 @@ header p { margin: 0; font-size: 13px; color: var(--muted); }
 
 .empty { text-align: center; color: var(--muted); padding: 30px 10px; }
 @media (max-width: 430px) {
-  .card { min-height: 320px; padding: 30px 14px 18px; }
+  .card { height: 620px; padding: 30px 14px 18px; }
   .word { grid-template-columns: 90px 1fr auto; }
 }
 @media (prefers-reduced-motion: reduce) { .bar > i { transition: none; } }
@@ -270,7 +271,7 @@ function renderStudy() {
   let html = `<div style="display:flex;flex-direction:column;gap:14px">
     <div class="seg kind-seg" role="group" aria-label="Loại thẻ" style="display:flex">
       ${[["kanji", "Chữ Hán đơn"], ["word", "Từ ghép"], ["vocab", "Từ vựng Mimikara"]].map(([k, label]) =>
-        `<button style="flex:1;padding:10px 8px;font-weight:600" data-kind="${k}" aria-pressed="${S.kind === k}">${label} (${cardsFor(k).filter(c => S.sel.includes(c.secName)).length})</button>`).join("")}
+        `<button style="flex:1;padding:6px 6px;font-size:13px;font-weight:600" data-kind="${k}" aria-pressed="${S.kind === k}">${label} (${cardsFor(k).filter(c => S.sel.includes(c.secName)).length})</button>`).join("")}
     </div>
     <button class="link settings-toggle" id="toggle-settings" aria-expanded="${showSettings}">${showSettings ? "Ẩn cài đặt bộ thẻ" : "Chọn bài và cài đặt"} (${S.sel.length}/${DECK.length} bài · ${pool().length} thẻ)</button>
     ${showSettings ? settingsHtml() : ""}`;
